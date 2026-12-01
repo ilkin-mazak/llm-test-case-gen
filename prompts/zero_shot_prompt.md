@@ -43,3 +43,4 @@ Given an input observation X (language, framework, functional specification, and
   "specification": "Calculate shipping fee based on order subtotal and VIP membership status. Free shipping (0.0) for VIP members or orders >= 100.0. Otherwise, standard shipping is 10.0 for orders >= 50.0, and 15.0 for orders < 50.0. Raise ValueError if subtotal is negative.",
   "source_code": "def calculate_shipping(subtotal: float, is_vip: bool) -> float:\n    if subtotal < 0:\n        raise ValueError('Subtotal cannot be negative')\n    if is_vip or subtotal >= 100.0:\n        return 0.0\n    if subtotal >= 50.0:\n        return 10.0\n    return 15.0"
 }
+```
