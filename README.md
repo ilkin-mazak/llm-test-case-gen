@@ -1,18 +1,20 @@
-## 1. End-to-End Solution Description (My Thesis)
-My project is an LLM-based automated framework for generating software test cases. The system takes raw Java source code as input (X), processes it through a Large Language Model utilizing constraint sandboxing and mutation testing, and outputs reliable, compiling JUnit test cases (y).
+# End-to-End Solution & Dataset Specification
 
-## 2. Explanation of Provided Colab Documents
-The provided Colab notebooks demonstrate a multimodal data extraction and AI analysis pipeline:
+## 1. End-to-End Solution Overview
+This project implements an automated software quality assurance system titled **"Generating and Evaluating Test Cases Using LLM."** 
 
-**Colab 1: Video Data Processing Pipeline**
-* This notebook extracts multiple data modalities from video files: audio (MP3), text transcriptions (TXT), and middle frame images (JPG)[cite: 3].
-* It downloads an emotional video dataset from Kaggle and uses `moviepy` to extract the audio[cite: 3].
-* It installs OpenAI's Whisper model to transcribe the audio into text[cite: 4].
-* It extracts the middle frame of each video and saves it as an image[cite: 4, 5].
-* Finally, it zips the text and frame data and saves it to Google Drive[cite: 5].
+Given raw source code and its functional specification ($X$), an LLM-based pipeline automatically generates executable unit tests and evaluates them for syntactic validity, branch coverage, and semantic accuracy ($y$). Instead of relying on a single unverified LLM pass, the system validates generated assertions against code logic and refines flawed outputs to eliminate hallucinated test cases.
 
-**Colab 2: Image Description Generation Pipeline**
-* This notebook processes the extracted video frames and generates text descriptions using Google's LLM models[cite: 7].
-* It extracts the `frame-data.zip` file from Google Drive[cite: 7].
-* Using the Google GenAI client (specifically the `gemma-3-27b-it` model), it loops through the images and prompts the AI with "Please describe what is in this image"[cite: 8].
-* The generated text descriptions are then zipped and saved back to Google Drive[cite: 8].
+## 2. Input–Output $(X, y)$ Structure
+Each data sample in `examples.json` represents one end-to-end test generation and evaluation cycle:
+* **Input ($X$):** Target programming language, test framework, functional specification, and the source code unit under test.
+* **Output ($y$):** 
+  * **Generated Test Suite:** Executable unit tests covering happy paths, boundary/edge cases, and negative/error inputs.
+  * **Evaluation Report:** Verification metrics assessing syntax/compilation readiness, logic alignment (no hallucinated behavior), and branch coverage.
+
+## 3. Preliminary AI Process Model
+1. **Input Ingestion & Parsing ($X$):** Extracts function signatures, conditional branches, constraints, and expected behaviors from the code and specification.
+2. **Test Case Generation (LLM):** Prompts the LLM to synthesize structured unit tests targeting happy paths, boundary conditions, and exception handling.
+3. **Automated Evaluation & Verification:** Checks generated tests for syntactic validity, detects semantic hallucinations against the specification, and scores branch coverage.
+4. **Refinement Loop (Feedback):** If syntax errors, missing branches, or invalid assertions are detected, the evaluation feedback is fed back to the LLM to regenerate or patch the failing test cases.
+5. **Final Output ($y$):** Outputs the validated, executable test suite alongside its quality evaluation summary.
