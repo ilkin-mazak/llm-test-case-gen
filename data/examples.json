@@ -1,0 +1,138 @@
+[
+  {
+    "id": "TC-001",
+    "X": {
+      "language": "Python",
+      "framework": "pytest",
+      "specification": "Calculate final price after applying a percentage discount (0 to 100). Raise ValueError if price is negative or discount is outside [0, 100].",
+      "source_code": "def apply_discount(price: float, discount_percent: float) -> float:\n    if price < 0:\n        raise ValueError('Price cannot be negative')\n    if not (0 <= discount_percent <= 100):\n        raise ValueError('Discount must be between 0 and 100')\n    return round(price * (1 - discount_percent / 100), 2)"
+    },
+    "y": {
+      "test_cases": [
+        {
+          "name": "test_apply_discount_standard",
+          "category": "happy_path",
+          "code": "def test_apply_discount_standard():\n    assert apply_discount(100.0, 20.0) == 80.0"
+        },
+        {
+          "name": "test_apply_discount_boundaries",
+          "category": "edge_case",
+          "code": "def test_apply_discount_boundaries():\n    assert apply_discount(50.0, 0.0) == 50.0\n    assert apply_discount(50.0, 100.0) == 0.0"
+        },
+        {
+          "name": "test_apply_discount_invalid_inputs",
+          "category": "negative",
+          "code": "def test_apply_discount_invalid_inputs():\n    with pytest.raises(ValueError):\n        apply_discount(-10.0, 10.0)\n    with pytest.raises(ValueError):\n        apply_discount(100.0, 105.0)"
+        }
+      ],
+      "evaluation": {
+        "syntactic_validity": "PASS",
+        "branch_coverage_percent": 100,
+        "hallucination_detected": false,
+        "notes": "All 3 execution paths (negative price, invalid discount, valid return) covered accurately."
+      }
+    }
+  },
+  {
+    "id": "TC-002",
+    "X": {
+      "language": "Python",
+      "framework": "pytest",
+      "specification": "Process a bank transfer between two balances. Amount must be positive and not exceed sender balance. Returns tuple (new_sender_balance, new_receiver_balance).",
+      "source_code": "def transfer_funds(sender_bal: float, receiver_bal: float, amount: float) -> tuple[float, float]:\n    if amount <= 0:\n        raise ValueError('Transfer amount must be positive')\n    if amount > sender_bal:\n        raise InsufficientFundsError('Insufficient balance')\n    return (round(sender_bal - amount, 2), round(receiver_bal + amount, 2))"
+    },
+    "y": {
+      "test_cases": [
+        {
+          "name": "test_transfer_valid",
+          "category": "happy_path",
+          "code": "def test_transfer_valid():\n    assert transfer_funds(500.0, 100.0, 150.0) == (350.0, 250.0)"
+        },
+        {
+          "name": "test_transfer_exact_balance",
+          "category": "edge_case",
+          "code": "def test_transfer_exact_balance():\n    assert transfer_funds(200.0, 0.0, 200.0) == (0.0, 200.0)"
+        },
+        {
+          "name": "test_transfer_errors",
+          "category": "negative",
+          "code": "def test_transfer_errors():\n    with pytest.raises(ValueError):\n        transfer_funds(200.0, 50.0, 0.0)\n    with pytest.raises(InsufficientFundsError):\n        transfer_funds(100.0, 50.0, 100.01)"
+        }
+      ],
+      "evaluation": {
+        "syntactic_validity": "PASS",
+        "branch_coverage_percent": 100,
+        "hallucination_detected": false,
+        "notes": "Correctly distinguishes custom InsufficientFundsError from ValueError."
+      }
+    }
+  },
+  {
+    "id": "TC-003",
+    "X": {
+      "language": "Python",
+      "framework": "pytest",
+      "specification": "Validate password strength: at least 8 characters, contains at least one digit and one uppercase letter.",
+      "source_code": "def is_strong_password(pwd: str) -> bool:\n    if len(pwd) < 8:\n        return False\n    has_upper = any(c.isupper() for c in pwd)\n    has_digit = any(c.isdigit() for c in pwd)\n    return has_upper and has_digit"
+    },
+    "y": {
+      "test_cases": [
+        {
+          "name": "test_strong_password",
+          "category": "happy_path",
+          "code": "def test_strong_password():\n    assert is_strong_password('SecurePass1') is True"
+        },
+        {
+          "name": "test_boundary_length",
+          "category": "edge_case",
+          "code": "def test_boundary_length():\n    assert is_strong_password('Abcdef1') is False\n    assert is_strong_password('Abcdef12') is True"
+        },
+        {
+          "name": "test_missing_character_classes",
+          "category": "negative",
+          "code": "def test_missing_character_classes():\n    assert is_strong_password('lowercase123') is False\n    assert is_strong_password('NoDigitsHere') is False"
+        }
+      ],
+      "evaluation": {
+        "syntactic_validity": "PASS",
+        "branch_coverage_percent": 100,
+        "hallucination_detected": false,
+        "notes": "Tests exact 7 vs 8 character boundary and both boolean conditions independently."
+      }
+    }
+  },
+  {
+    "id": "TC-004",
+    "X": {
+      "language": "Python",
+      "framework": "pytest",
+      "specification": "Check if a user request is allowed under a fixed-window rate limit. Returns True if current_count < max_requests, else False.",
+      "source_code": "def is_request_allowed(current_count: int, max_requests: int) -> bool:\n    if max_requests <= 0:\n        return False\n    return current_count < max_requests"
+    },
+    "y": {
+      "test_cases": [
+        {
+          "name": "test_under_limit",
+          "category": "happy_path",
+          "code": "def test_under_limit():\n    assert is_request_allowed(3, 5) is True"
+        },
+        {
+          "name": "test_at_exact_limit",
+          "category": "edge_case",
+          "code": "def test_at_exact_limit():\n    assert is_request_allowed(5, 5) is False"
+        },
+        {
+          "name": "test_zero_or_negative_limit",
+          "category": "negative",
+          "code": "def test_zero_or_negative_limit():\n    assert is_request_allowed(0, 0) is False\n    assert is_request_allowed(0, -1) is False"
+        }
+      ],
+      "evaluation": {
+        "syntactic_validity": "PASS",
+        "branch_coverage_percent": 100,
+        "hallucination_detected": false,
+        "notes": "Accurately captures strict inequality (<) at boundary current_count == max_requests."
+      }
+    }
+  }
+]
